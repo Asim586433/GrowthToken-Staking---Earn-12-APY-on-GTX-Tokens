@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrowthToken Staking - Earn 12% APY on GTX Tokens</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Stake your GrowthToken (GTX) and earn 12% APY rewards. Secure decentralized staking platform on Ethereum Goerli testnet.">
+    <meta name="keywords" content="crypto staking, defi, growthtoken, gtx, ethereum staking, web3">
+    <meta name="author" content="GrowthToken">
+    
+    <!-- Google Ads Verification -->
+    <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://growthstaking.vercel.app/">
+    <meta property="og:title" content="GrowthToken Staking - Earn 12% APY">
+    <meta property="og:description" content="Stake your GTX tokens and earn passive income">
+    <meta property="og:image" content="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%233B82F6'/><text x='10' y='55' fill='white' font-size='40'>GTX</text></svg>">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Ethers.js -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #3B82F6;
+            --primary-dark: #2563EB;
+            --secondary-color: #10B981;
+            --danger-color: #EF4444;
+            --warning-color: #F59E0B;
+            --dark-color: #1F2937;
+            --light-color: #F3F4F6;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --border-color: #E5E7EB;
+            --success-color: #10B981;
+            --error-color: #EF4444;
+            --background: #F9FAFB;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            background: var(--background);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Typography */
+        h1 { font-size: 2.5rem; font-weight: 700; }
+        h2 { font-size: 2rem; font-weight: 600; }
+        h3 { font-size: 1.5rem; font-weight: 600; }
+        h4 { font-size: 1.25rem; font-weight: 600; }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+
+        .nav-logo span {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary-color);
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .nav-toggle span {
+            width: 30px;
+            height: 3px;
+            background: var(--text-primary);
+            transition: 0.3s;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 0.875rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--light-color);
+        }
+
+        .btn-large {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Pages Container */
+        .pages-container {
+            flex: 1;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 0;
+        }
+
+        .hero .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .hero-image {
+            text-align: center;
+        }
+
+        .hero-image svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 4rem 0;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-size: 1.125rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+            background: var(--background);
+            border-radius: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 4rem 0;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+
+        .step h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            color: var(--text-secondary);
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .staking-card {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .balance-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .amount-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-group .amount-input {
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.5rem 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 500;
+            position: relative;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary-color);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--light-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-content h4 {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Legal Pages */
+        .legal-page {
+            padding: 4rem 0;
+        }
+
+        .legal-page .container {
+            max-width: 800px;
+        }
+
+        .legal-page h1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .legal-page h2 {
+            margin: 2rem 0 1rem;
+            font-size: 1.5rem;
+        }
+
+        .legal-page h3 {
+            margin: 1.5rem 0 0.5rem;
+            font-size: 1.25rem;
+        }
+
+        .legal-page p,
+        .legal-page ul {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .legal-page ul {
+            padding-left: 1.5rem;
+        }
+
+        .legal-page li {
+            margin-bottom: 0.5rem;
+        }
+
+        .last-updated {
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 2rem;
+        }
+
+        .warning-banner {
+            background: #FEF3C7;
+            border-left: 4px solid var(--warning-color);
+            padding: 1rem;
+            margin-bottom: 2rem;
+            border-radius: 0.5rem;
+        }
+
+        .acknowledgment {
+            text-align: center;
+            padding: 2rem;
+            background: var(--light-color);
+            border-radius: 1rem;
+            margin-top: 3rem;
+        }
+
+        /* Cookie Consent */
+        .cookie-consent {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 1rem;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .cookie-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 2000;
+            animation: slideIn 0.3s;
+        }
+
+        .toast.success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .toast.error {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .toast.info {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 4rem 0 2rem;
+            margin-top: auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, white, #9CA3AF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .footer-about p {
+            color: #9CA3AF;
+            line-height: 1.6;
+        }
+
+        .footer-links h4 {
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: #9CA3AF;
+            text-decoration: none;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 36px;
+            height: 36px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .social-link:hover {
+            background: var(--primary-color);
+        }
+
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            color: #9CA3AF;
+            font-size: 0.875rem;
+        }
+
+        .disclaimer {
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Wallet Info */
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--light-color);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                padding: 1rem;
+                flex-direction: column;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            
+            .nav-menu.active {
+                display: flex;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .nav-toggle {
+                display: flex;
+            }
+            
+            .hero .container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .hero-buttons {
+                justify-content: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .steps {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .social-links {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="#" onclick="showPage('home')">
+                    <span>GrowthToken</span>
+                </a>
+            </div>
+            
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links">
+                    <li><a onclick="showPage('home')" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a onclick="showPage('stake')" class="nav-link" data-page="stake">Stake</a></li>
+                    <li><a onclick="showPage('dashboard')" class="nav-link" data-page="dashboard">Dashboard</a></li>
+                    <li><a onclick="showPage('about')" class="nav-link" data-page="about">About</a></li>
+                    <li><a onclick="showPage('faq')" class="nav-link" data-page="faq">FAQ</a></li>
+                </ul>
+                
+                <div class="nav-buttons">
+                    <button class="btn btn-primary" id="connectWalletBtn" onclick="connectWallet()">
+                        Connect Wallet
+                    </button>
+                    <div class="wallet-info" id="walletInfo" style="display: none;">
+                        <span id="walletAddress"></span>
+                        <button class="btn btn-small btn-outline" onclick="disconnectWallet()">Disconnect</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-toggle" onclick="toggleMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Pages Container -->
+    <div class="pages-container">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <section class="hero">
+                <div class="container">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            Stake <span class="gradient-text">GrowthToken</span>
+                            <br>Earn <span class="gradient-text">12% APY</span>
+                        </h1>
+                        <p class="hero-subtitle">
+                            Secure, transparent, and fully decentralized staking platform. 
+                            Start earning passive income on your GTX tokens today.
+                        </p>
+                        <div class="hero-buttons">
+                            <button class="btn btn-primary btn-large" onclick="showPage('stake')">Start Staking</button>
+                            <button class="btn btn-outline btn-large" onclick="showPage('about')">Learn More</button>
+                        </div>
+                        
+                        <!-- Stats -->
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalStaked">25,000 GTX</div>
+                                <div class="stat-label">Total Value Locked</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="activeStakers">1,234</div>
+                                <div class="stat-label">Active Stakers</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalRewards">150,000 GTX</div>
+                                <div class="stat-label">Rewards Distributed</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-image">
+                        <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="200" cy="200" r="150" stroke="url(#gradient)" stroke-width="2" fill="none"/>
+                            <circle cx="200" cy="200" r="100" stroke="url(#gradient)" stroke-width="2" fill="none"/>
+                            <circle cx="200" cy="200" r="50" fill="url(#gradient)"/>
+                            <path d="M200 50 L200 350 M50 200 L350 200" stroke="url(#gradient)" stroke-width="2" stroke-dasharray="5 5"/>
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#3B82F6"/>
+                                    <stop offset="100%" stop-color="#10B981"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <section class="features">
+                <div class="container">
+                    <h2 class="section-title">Why Choose <span class="gradient-text">GrowthToken</span></h2>
+                    <p class="section-subtitle">Secure, transparent, and built for the future of DeFi</p>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🔒</div>
+                            <h3>Secure & Audited</h3>
+                            <p>Smart contracts audited by leading firms. Your funds are always safe.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">⚡</div>
+                            <h3>Instant Rewards</h3>
+                            <p>Claim your rewards anytime. No lock-up periods or waiting times.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">📈</div>
+                            <h3>12% APY</h3>
+                            <p>Competitive yield on your GTX tokens. Compound or claim regularly.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">🌐</div>
+                            <h3>Decentralized</h3>
+                            <p>Full control of your funds. No central authority or custodians.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">💎</div>
+                            <h3>Low Minimum</h3>
+                            <p>Start staking with just 10 GTX. Perfect for beginners.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">🛡️</div>
+                            <h3>Transparent</h3>
+                            <p>All transactions visible on-chain. Full transparency guaranteed.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="how-it-works">
+                <div class="container">
+                    <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
+                    <p class="section-subtitle">Start earning in three simple steps</p>
+                    
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <h3>Connect Wallet</h3>
+                            <p>Connect your MetaMask or Web3 wallet to get started</p>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <h3>Stake GTX</h3>
+                            <p>Choose amount and stake your GrowthToken tokens</p>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <h3>Earn Rewards</h3>
+                            <p>Watch your rewards grow and claim them anytime</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Stake Page -->
+        <div id="stake" class="page">
+            <div class="container" style="padding: 4rem 1rem;">
+                <h1 class="section-title">Stake <span class="gradient-text">GTX Tokens</span></h1>
+                <p class="section-subtitle">Start earning 12% APY on your stake</p>
+                
+                <div class="staking-card card">
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('stake')">Stake</button>
+                        <button class="tab" onclick="switchTab('withdraw')">Withdraw</button>
+                    </div>
+                    
+                    <div id="stakeTab" class="tab-pane active">
+                        <div class="balance-info">
+                            <span>Your Balance:</span>
+                            <span id="tokenBalance">0 GTX</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <input type="number" id="stakeAmount" class="amount-input" placeholder="Amount to stake" min="10" step="0.01">
+                            <button class="btn btn-outline" onclick="setMaxStake()">Max</button>
+                        </div>
+                        
+                        <p class="balance-info" style="color: var(--text-secondary);">
+                            <span>Minimum stake: 10 GTX</span>
+                            <span>APY: 12%</span>
+                        </p>
+                        
+                        <button class="btn btn-primary" style="width: 100%;" onclick="handleStake()" id="stakeBtn">
+                            Stake GTX
+                        </button>
+                        
+                        <div style="margin-top: 1rem; padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                            <p style="color: var(--text-secondary); font-size: 0.875rem;">
+                                <strong>Note:</strong> Staking rewards are calculated automatically and can be claimed anytime.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div id="withdrawTab" class="tab-pane">
+                        <div class="balance-info">
+                            <span>Staked Amount:</span>
+                            <span id="stakedAmount">0 GTX</span>
+                        </div>
+                        
+                        <div class="input-group">
+                            <input type="number" id="withdrawAmount" class="amount-input" placeholder="Amount to withdraw" min="0" step="0.01">
+                            <button class="btn btn-outline" onclick="setMaxWithdraw()">Max</button>
+                        </div>
+                        
+                        <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="handleWithdraw()" id="withdrawBtn">
+                            Withdraw GTX
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page">
+            <div class="container" style="padding: 4rem 1rem;">
+                <h1 class="section-title">Your <span class="gradient-text">Dashboard</span></h1>
+                <p class="section-subtitle">Track your staking performance and rewards</p>
+                
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <h4>Your Balance</h4>
+                            <div class="stat-value" id="dashboardBalance">0 GTX</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-content">
+                            <h4>Staked Amount</h4>
+                            <div class="stat-value" id="dashboardStaked">0 GTX</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">🎁</div>
+                        <div class="stat-content">
+                            <h4>Pending Rewards</h4>
+                            <div class="stat-value" id="dashboardRewards">0 GTX</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">🌍</div>
+                        <div class="stat-content">
+                            <h4>Total Staked</h4>
+                            <div class="stat-value" id="dashboardTotal">25,000 GTX</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 2rem;">
+                    <h3 style="margin-bottom: 1rem;">Claim Rewards</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Your rewards accumulate in real-time. Claim them whenever you want!
+                    </p>
+                    <button class="btn btn-secondary" onclick="handleClaimRewards()" id="claimBtn">
+                        Claim All Rewards
+                    </button>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h3 style="margin-bottom: 1rem;">Staking Summary</h3>
+                    <div style="display: grid; gap: 1rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Current APY:</span>
+                            <span class="gradient-text" style="font-weight: 600;">12%</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Reward Frequency:</span>
+                            <span>Continuous</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Next Reward Estimate:</span>
+                            <span id="nextReward">0.01 GTX</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page">
+            <div class="container" style="padding: 4rem 1rem; max-width: 800px;">
+                <h1 class="section-title">About <span class="gradient-text">GrowthToken</span></h1>
+                
+                <div class="card" style="margin-top: 2rem;">
+                    <h2>Our Mission</h2>
+                    <p style="color: var(--text-secondary); line-height: 1.8;">
+                        GrowthToken aims to democratize access to DeFi yields by providing a simple, secure, and transparent staking platform. We believe that everyone should have the opportunity to earn passive income on their crypto assets without complex procedures or high barriers to entry.
+                    </p>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h2>The GTX Token</h2>
+                    <p style="color: var(--text-secondary); line-height: 1.8;">
+                        GTX is the native token of the GrowthToken ecosystem. With a total supply of 1,000,000 tokens, GTX powers our staking platform and future DeFi products. By staking GTX, you not only earn rewards but also become part of a growing community focused on sustainable DeFi growth.
+                    </p>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h2>Security First</h2>
+                    <p style="color: var(--text-secondary); line-height: 1.8;">
+                        Our smart contracts have been audited by leading security firms. We prioritize the safety of user funds above all else, implementing industry-best practices and regular security assessments.
+                    </p>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h2>Roadmap</h2>
+                    <ul style="color: var(--text-secondary); line-height: 2;">
+                        <li>✅ Q1 2024: Staking Platform Launch</li>
+                        <li>🔄 Q2 2024: Multi-chain Expansion</li>
+                        <li>📅 Q3 2024: Governance Token Release</li>
+                        <li>📅 Q4 2024: Lending Protocol Integration</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Page -->
+        <div id="faq" class="page">
+            <div class="container" style="padding: 4rem 1rem; max-width: 800px;">
+                <h1 class="section-title">Frequently Asked <span class="gradient-text">Questions</span></h1>
+                
+                <div class="card" style="margin-top: 2rem;">
+                    <h3>What is staking?</h3>
+                    <p style="color: var(--text-secondary);">Staking is the process of locking up your tokens to support the network and earn rewards. With GrowthToken, you earn 12% APY on your staked GTX.</p>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h3>How do I start staking?</h3>
+                    <p style="color: var(--text-secondary);">1. Connect your MetaMask wallet<br>2. Ensure you have GTX tokens and some ETH for gas<br>3. Navigate to the Stake page<br>4. Enter the amount and confirm the transaction</p>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h3>What are the risks?</h3>
+                    <p style="color: var(--text-secondary);">Smart contract risk exists despite audits. Token prices can fluctuate. Always do your own research and never invest more than you can afford to lose.</p>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h3>When can I claim rewards?</h3>
+                    <p style="color: var(--text-secondary);">Rewards can be claimed at any time. There's no lock-up period for claiming rewards, though unstaking may take effect immediately.</p>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h3>What are the fees?</h3>
+                    <p style="color: var(--text-secondary);">The platform charges no fees. You only pay network gas fees for transactions on the Ethereum network.</p>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <h3>Is there a minimum stake?</h3>
+                    <p style="color: var(--text-secondary);">Yes, the minimum stake is 10 GTX tokens to ensure gas efficiency for the network.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy Policy Page -->
+        <div id="privacy" class="page">
+            <div class="container legal-page">
+                <h1>Privacy Policy</h1>
+                <p class="last-updated">Last Updated: January 1, 2024</p>
+
+                <section>
+                    <h2>1. Introduction</h2>
+                    <p>Welcome to GrowthToken Staking ("we," "our," or "us"). We are committed to protecting your privacy and handling your data with transparency and care. This Privacy Policy explains how we collect, use, and safeguard your information when you use our decentralized application (dApp) and website.</p>
+                </section>
+
+                <section>
+                    <h2>2. Information We Collect</h2>
+                    <h3>2.1 Blockchain Data</h3>
+                    <p>When you interact with our dApp, we may collect your public wallet address and transaction history. This information is publicly available on the blockchain and is not considered personal data under GDPR.</p>
+                    
+                    <h3>2.2 Technical Data</h3>
+                    <ul>
+                        <li>Browser type and version</li>
+                        <li>Device information</li>
+                        <li>IP address (anonymized)</li>
+                        <li>Pages visited and time spent</li>
+                        <li>Referring website addresses</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2>3. How We Use Your Information</h2>
+                    <ul>
+                        <li>To provide and maintain our dApp services</li>
+                        <li>To improve user experience and interface</li>
+                        <li>To detect and prevent fraud</li>
+                        <li>To comply with legal obligations</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2>4. Data Sharing</h2>
+                    <p>We do not sell your personal data. We may share anonymized data with service providers and legal authorities when required by law.</p>
+                </section>
+            </div>
+        </div>
+
+        <!-- Terms of Service Page -->
+        <div id="terms" class="page">
+            <div class="container legal-page">
+                <h1>Terms of Service</h1>
+                <p class="last-updated">Last Updated: January 1, 2024</p>
+
+                <div class="warning-banner">
+                    <strong>⚠️ IMPORTANT LEGAL NOTICE</strong>
+                    <p>Please read these terms carefully before using our platform.</p>
+                </div>
+
+                <section>
+                    <h2>1. Acceptance of Terms</h2>
+                    <p>By accessing or using GrowthToken Staking, you agree to be bound by these Terms of Service. If you do not agree, please do not use the Platform.</p>
+                </section>
+
+                <section>
+                    <h2>2. Eligibility</h2>
+                    <p>You must be at least 18 years old and capable of forming a binding contract to use this Platform.</p>
+                </section>
+
+                <section>
+                    <h2>3. Risk Disclosure</h2>
+                    <p class="risk-list">Staking involves significant risk. You could lose all your staked tokens. Smart contracts may contain vulnerabilities, and token values can fluctuate dramatically.</p>
+                </section>
+
+                <section>
+                    <h2>4. Platform Use</h2>
+                    <p>You are solely responsible for securing your wallet and private keys. All blockchain transactions are irreversible.</p>
+                </section>
+
+                <div class="acknowledgment">
+                    <p><strong>By using this Platform, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cookie Policy Page -->
+        <div id="cookie" class="page">
+            <div class="container legal-page">
+                <h1>Cookie Policy</h1>
+                <p class="last-updated">Last Updated: January 1, 2024</p>
+
+                <section>
+                    <h2>What Are Cookies</h2>
+                    <p>Cookies are small text files stored on your device when you visit websites. They help us provide a better user experience.</p>
+                </section>
+
+                <section>
+                    <h2>Types of Cookies We Use</h2>
+                    
+                    <h3>Essential Cookies</h3>
+                    <p>Required for basic platform functionality: session management, wallet preferences.</p>
+
+                    <h3>Analytics Cookies</h3>
+                    <p>Help us understand platform usage through services like Google Analytics.</p>
+                </section>
+
+                <section>
+                    <h2>Managing Cookies</h2>
+                    <p>You can control cookies through your browser settings. Blocking certain cookies may affect platform functionality.</p>
+                </section>
+            </div>
+        </div>
+
+        <!-- Disclaimer Page -->
+        <div id="disclaimer" class="page">
+            <div class="container legal-page">
+                <h1>Legal Disclaimer</h1>
+                <p class="last-updated">Last Updated: January 1, 2024</p>
+
+                <div class="warning-banner">
+                    <strong>⚠️ IMPORTANT LEGAL NOTICE</strong>
+                    <p>Please read this disclaimer carefully before using our platform.</p>
+                </div>
+
+                <section>
+                    <h2>Not Financial Advice</h2>
+                    <p>The information provided on this platform does not constitute investment advice, financial advice, trading advice, or any other sort of advice. You should not treat any of the platform's content as such.</p>
+                </section>
+
+                <section>
+                    <h2>High Risk Warning</h2>
+                    <p>Staking cryptocurrencies involves substantial risk of loss. You should carefully consider whether staking is suitable for you in light of your financial condition.</p>
+                    <ul class="risk-list">
+                        <li>You could lose all staked tokens</li>
+                        <li>Smart contracts may contain vulnerabilities</li>
+                        <li>Regulatory changes could impact the platform</li>
+                        <li>Market manipulation and volatility risks</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2>No Guarantees</h2>
+                    <p>We make no guarantees about future token prices, reward rates (12% APY is target, not guaranteed), or platform availability.</p>
+                </section>
+
+                <div class="acknowledgment">
+                    <p><strong>I HAVE READ AND UNDERSTAND THIS DISCLAIMER AND ACCEPT ALL RISKS ASSOCIATED WITH USING THE PLATFORM.</strong></p>
+                    <button onclick="acceptDisclaimer()" class="btn btn-primary">I Acknowledge</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact" class="page">
+            <div class="container" style="padding: 4rem 1rem; max-width: 600px;">
+                <h1 class="section-title">Contact <span class="gradient-text">Us</span></h1>
+                <p class="section-subtitle">We're here to help and answer any questions</p>
+                
+                <div class="card" style="margin-top: 2rem;">
+                    <form onsubmit="handleContactSubmit(event)">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem;">Name</label>
+                            <input type="text" class="amount-input" placeholder="Your name" required>
+                        </div>
+                        
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem;">Email</label>
+                            <input type="email" class="amount-input" placeholder="your@email.com" required>
+                        </div>
+                        
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem;">Message</label>
+                            <textarea class="amount-input" rows="5" placeholder="How can we help?" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+                    </form>
+                    
+                    <div style="margin-top: 2rem; text-align: center;">
+                        <p style="color: var(--text-secondary);">Or reach us directly:</p>
+                        <p><strong>Email:</strong> support@growthtoken.io</p>
+                        <p><strong>Telegram:</strong> @GrowthToken</p>
+                        <p><strong>Twitter:</strong> @GrowthToken</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <div class="footer-logo">GrowthToken</div>
+                    <p>Decentralized staking platform for GrowthToken. Earn passive income with secure and transparent smart contracts.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a onclick="showPage('home')">Home</a></li>
+                        <li><a onclick="showPage('stake')">Stake</a></li>
+                        <li><a onclick="showPage('dashboard')">Dashboard</a></li>
+                        <li><a onclick="showPage('about')">About</a></li>
+                        <li><a onclick="showPage('faq')">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a onclick="showPage('privacy')">Privacy Policy</a></li>
+                        <li><a onclick="showPage('terms')">Terms of Service</a></li>
+                        <li><a onclick="showPage('cookie')">Cookie Policy</a></li>
+                        <li><a onclick="showPage('disclaimer')">Disclaimer</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-contact">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a onclick="showPage('contact')">Contact Us</a></li>
+                        <li><a href="mailto:support@growthtoken.io">support@growthtoken.io</a></li>
+                    </ul>
+                    <div class="social-links">
+                        <a class="social-link">𝕏</a>
+                        <a class="social-link">📱</a>
+                        <a class="social-link">💬</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 GrowthToken. All rights reserved.</p>
+                <p class="disclaimer">*Staking involves risk. Please read our disclaimer before participating.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cookie Consent -->
+    <div id="cookieConsent" class="cookie-consent">
+        <p>We use cookies to enhance your experience. By continuing to visit this site, you agree to our use of cookies.</p>
+        <div class="cookie-buttons">
+            <button onclick="acceptCookies()" class="btn btn-primary">Accept</button>
+            <button onclick="declineCookies()" class="btn btn-outline">Decline</button>
+            <a onclick="showPage('cookie')" style="cursor: pointer;">Learn More</a>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            TOKEN_ADDRESS: '0x1234567890abcdef1234567890abcdef12345678',
+            STAKING_ADDRESS: '0xabcdef1234567890abcdef1234567890abcdef12',
+            NETWORK_ID: 5,
+            NETWORK_NAME: 'Goerli Testnet',
+            REWARD_RATE: 12,
+            MIN_STAKE: 10,
+            RPC_URL: 'https://goerli.infura.io/v3/dummy'
+        };
+
+        // Global state
+        let provider, signer, account;
+        let tokenContract, stakingContract;
+        let tokenBalance = 1000; // Dummy data
+        let stakedAmount = 500; // Dummy data
+        let pendingRewards = 60; // Dummy data
+
+        // Page Management
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            const selectedPage = document.getElementById(pageId);
+            if (selectedPage) {
+                selectedPage.classList.add('active');
+            }
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Close mobile menu
+            document.getElementById('navMenu').classList.remove('active');
+            
+            // Update dashboard if showing
+            if (pageId === 'dashboard' || pageId === 'stake') {
+                updateUI();
+            }
+        }
+
+        // Mobile menu
+        function toggleMenu() {
+            document.getElementById('navMenu').classList.toggle('active');
+        }
+
+        // Wallet Functions
+        async function connectWallet() {
+            if (typeof window.ethereum === 'undefined') {
+                showToast('Please install MetaMask to use this dApp', 'error');
+                return;
+            }
+
+            try {
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+                
+                signer = provider.getSigner();
+                account = await signer.getAddress();
+                
+                // Update UI
+                document.getElementById('connectWalletBtn').style.display = 'none';
+                document.getElementById('walletInfo').style.display = 'flex';
+                document.getElementById('walletAddress').textContent = formatAddress(account);
+                
+                showToast('Wallet connected successfully!', 'success');
+                
+                // Update UI with dummy data
+                updateUI();
+                
+            } catch (error) {
+                console.error('Error connecting wallet:', error);
+                showToast('Failed to connect wallet', 'error');
+            }
+        }
+
+        function disconnectWallet() {
+            account = null;
+            signer = null;
+            
+            document.getElementById('connectWalletBtn').style.display = 'flex';
+            document.getElementById('walletInfo').style.display = 'none';
+            
+            showToast('Wallet disconnected', 'info');
+            
+            // Reset UI
+            tokenBalance = 0;
+            stakedAmount = 0;
+            pendingRewards = 0;
+            updateUI();
+        }
+
+        // Staking Functions
+        async function handleStake() {
+            if (!account) {
+                showToast('Please connect your wallet first', 'error');
+                return;
+            }
+            
+            const amount = document.getElementById('stakeAmount').value;
+            
+            if (!amount || parseFloat(amount) < CONFIG.MIN_STAKE) {
+                showToast(`Minimum stake is ${CONFIG.MIN_STAKE} GTX`, 'error');
+                return;
+            }
+            
+            if (parseFloat(amount) > tokenBalance) {
+                showToast('Insufficient balance', 'error');
+                return;
+            }
+            
+            // Simulate staking
+            document.getElementById('stakeBtn').disabled = true;
+            document.getElementById('stakeBtn').innerHTML = '<span class="spinner"></span> Staking...';
+            
+            setTimeout(() => {
+                tokenBalance -= parseFloat(amount);
+                stakedAmount += parseFloat(amount);
+                pendingRewards += parseFloat(amount) * 0.01; // Simulate rewards
+                
+                updateUI();
+                
+                document.getElementById('stakeBtn').disabled = false;
+                document.getElementById('stakeBtn').innerHTML = 'Stake GTX';
+                document.getElementById('stakeAmount').value = '';
+                
+                showToast(`Successfully staked ${amount} GTX!`, 'success');
+            }, 2000);
+        }
+
+        async function handleWithdraw() {
+            if (!account) {
+                showToast('Please connect your wallet first', 'error');
+                return;
+            }
+            
+            const amount = document.getElementById('withdrawAmount').value;
+            
+            if (!amount || parseFloat(amount) <= 0) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            if (parseFloat(amount) > stakedAmount) {
+                showToast('Insufficient staked balance', 'error');
+                return;
+            }
+            
+            // Simulate withdrawal
+            document.getElementById('withdrawBtn').disabled = true;
+            document.getElementById('withdrawBtn').innerHTML = '<span class="spinner"></span> Withdrawing...';
+            
+            setTimeout(() => {
+                stakedAmount -= parseFloat(amount);
+                tokenBalance += parseFloat(amount);
+                
+                updateUI();
+                
+                document.getElementById('withdrawBtn').disabled = false;
+                document.getElementById('withdrawBtn').innerHTML = 'Withdraw GTX';
+                document.getElementById('withdrawAmount').value = '';
+                
+                showToast(`Successfully withdrew ${amount} GTX!`, 'success');
+            }, 2000);
+        }
+
+        async function handleClaimRewards() {
+            if (!account) {
+                showToast('Please connect your wallet first', 'error');
+                return;
+            }
+            
+            if (pendingRewards <= 0) {
+                showToast('No rewards to claim', 'error');
+                return;
+            }
+            
+            // Simulate claiming
+            document.getElementById('claimBtn').disabled = true;
+            document.getElementById('claimBtn').innerHTML = '<span class="spinner"></span> Claiming...';
+            
+            setTimeout(() => {
+                tokenBalance += pendingRewards;
+                pendingRewards = 0;
+                
+                updateUI();
+                
+                document.getElementById('claimBtn').disabled = false;
+                document.getElementById('claimBtn').innerHTML = 'Claim All Rewards';
+                
+                showToast('Rewards claimed successfully!', 'success');
+            }, 2000);
+        }
+
+        // Helper Functions
+        function setMaxStake() {
+            document.getElementById('stakeAmount').value = tokenBalance.toFixed(2);
+        }
+
+        function setMaxWithdraw() {
+            document.getElementById('withdrawAmount').value = stakedAmount.toFixed(2);
+        }
+
+        function updateUI() {
+            // Update stake page
+            const balanceEl = document.getElementById('tokenBalance');
+            if (balanceEl) balanceEl.textContent = tokenBalance.toFixed(2) + ' GTX';
+            
+            const stakedEl = document.getElementById('stakedAmount');
+            if (stakedEl) stakedEl.textContent = stakedAmount.toFixed(2) + ' GTX';
+            
+            // Update dashboard
+            const dashboardBalance = document.getElementById('dashboardBalance');
+            if (dashboardBalance) dashboardBalance.textContent = tokenBalance.toFixed(2) + ' GTX';
+            
+            const dashboardStaked = document.getElementById('dashboardStaked');
+            if (dashboardStaked) dashboardStaked.textContent = stakedAmount.toFixed(2) + ' GTX';
+            
+            const dashboardRewards = document.getElementById('dashboardRewards');
+            if (dashboardRewards) dashboardRewards.textContent = pendingRewards.toFixed(2) + ' GTX';
+            
+            // Update next reward estimate
+            const nextReward = document.getElementById('nextReward');
+            if (nextReward) {
+                const dailyReward = (stakedAmount * 0.12 / 365).toFixed(4);
+                nextReward.textContent = dailyReward + ' GTX';
+            }
+        }
+
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            const panes = document.querySelectorAll('.tab-pane');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            panes.forEach(p => p.classList.remove('active'));
+            
+            if (tab === 'stake') {
+                tabs[0].classList.add('active');
+                document.getElementById('stakeTab').classList.add('active');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('withdrawTab').classList.add('active');
+            }
+        }
+
+        function formatAddress(address) {
+            if (!address) return '';
+            return address.slice(0, 6) + '...' + address.slice(-4);
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Cookie Functions
+        function acceptCookies() {
+            localStorage.setItem('cookiesAccepted', 'true');
+            document.getElementById('cookieConsent').style.display = 'none';
+            showToast('Cookie preferences saved', 'success');
+        }
+
+        function declineCookies() {
+            localStorage.setItem('cookiesAccepted', 'false');
+            document.getElementById('cookieConsent').style.display = 'none';
+        }
+
+        function acceptDisclaimer() {
+            localStorage.setItem('disclaimerAccepted', 'true');
+            showToast('Thank you for acknowledging the risks', 'success');
+            showPage('home');
+        }
+
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            showToast('Message sent! We\'ll respond soon.', 'success');
+            event.target.reset();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Show cookie consent if not already decided
+            if (!localStorage.getItem('cookiesAccepted')) {
+                document.getElementById('cookieConsent').style.display = 'flex';
+            }
+            
+            // Check for saved wallet connection
+            if (localStorage.getItem('walletConnected') === 'true') {
+                connectWallet();
+            }
+            
+            // Set up network listeners
+            if (typeof window.ethereum !== 'undefined') {
+                window.ethereum.on('accountsChanged', (accounts) => {
+                    if (accounts.length === 0) {
+                        disconnectWallet();
+                    } else {
+                        account = accounts[0];
+                        updateUI();
+                    }
+                });
+                
+                window.ethereum.on('chainChanged', () => {
+                    window.location.reload();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
